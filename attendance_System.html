@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Attendance Monitoring System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: white;
+    overflow-x: hidden;
+}
+.container {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    width: 95%;
+    max-width: 1100px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    min-height: 500px;
+}
+h1, h2 { text-align: center; color: #fff; }
+
+.nav { text-align: center; margin-bottom: 25px; }
+
+/* NEON BUTTON STYLE */
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: 0.5s;
+    letter-spacing: 1px;
+}
+
+.success { 
+    background: #1cc88a; 
+    color: white; 
+    box-shadow: 0 0 10px #1cc88a;
+}
+.danger { 
+    background: #ff2770; 
+    color: white; 
+    box-shadow: 0 0 10px #ff2770;
+}
+.primary { background: #45f3ff; color: #1c1c1c; box-shadow: 0 0 5px #45f3ff; }
+
+/* Warning yellow for Edit */
+.warning {
+    background: #f6e58d;
+    color: #1c1c1c;
+    box-shadow: 0 0 10px #f6e58d;
+}
+
+/* INPUT STYLING */
+input {
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: #1c1c1c;
+    color: white;
+    margin: 10px;
+    outline: none;
+}
+
+/* TABLE STYLING */
+table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden;}
+th, td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+th { background: rgba(69, 243, 255, 0.2); color: #45f3ff; }
+
+/* ADMIN LOGIN BOX */
+.login-box {
+    position: relative;
+    width: 320px;
+    height: 400px; 
+    margin: 20px auto;
+    background: #1c1c1c;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.login-box::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 320px; height: 400px;
+    background: linear-gradient(0deg, transparent, #45f3ff, #45f3ff);
+    transform-origin: bottom right;
+    animation: animate 6s linear infinite;
+}
+.login-box::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 320px; height: 400px;
+    background: linear-gradient(0deg, transparent, #ff2770, #ff2770);
+    transform-origin: bottom right;
+    animation: animate 6s linear infinite;
+    animation-delay: -3s;
+}
+@keyframes animate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.login-form-inner {
+    position: absolute;
+    inset: 4px;
+    background: #28292d;
+    border-radius: 8px;
+    z-index: 10;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form-inner h2 {
+    font-size: 1.5em;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.login-form-inner input {
+    width: 100%;
+    margin: 10px 0;
+}
+
+.hidden { display: none; }
+
+/* Admin actions alignment */
+.action-btns {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav">
+        <button class="primary" onclick="showStudent()">Student Mode</button>
+        <button class="primary" onclick="showAdmin()">Admin Panel</button>
+    </div>
+
+    <div id="studentSection">
+        <h1>Student Attendance</h1>
+        <div style="text-align: center;">
+            <input type="text" id="studentName" placeholder="Enter Name or ID" autocomplete="off">
+            <button class="success" onclick="studentTimeIn()">Time In</button>
+            <button class="danger" onclick="studentTimeOut()">Time Out</button>
+        </div>
+        <h2>Today's Attendance Board</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th><th>Time In</th><th>Time Out</th>
+                </tr>
+            </thead>
+            <tbody id="studentBoard"></tbody>
+        </table>
+    </div>
+
+    <div id="adminLogin" class="hidden">
+        <div class="login-box">
+            <div class="login-form-inner">
+                <h2><i class="fa-solid fa-right-to-bracket"></i> LOGIN <i class="fa-solid fa-heart"></i></h2>
+                <input type="password" id="adminPass" placeholder="Admin Password">
+                <button id="loginBtn" class="primary" onclick="adminLogin()" style="width:100%; color: #1c1c1c;">Sign in</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+        <h1>Admin Records</h1>
+        <div style="text-align: center; margin-bottom: 10px;">
+            <button class="danger" onclick="logout()" style="margin-right: 10px;">Logout</button>
+            <button class="primary" onclick="clearAllRecords()" style="background: orange; box-shadow: 0 0 10px orange;">Clear All</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th><th>Date</th><th>Time In</th><th>Time Out</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+let records = JSON.parse(localStorage.getItem("attendance")) || [];
+const ADMIN_PASSWORD = "admin123";
+
+function save() { localStorage.setItem("attendance", JSON.stringify(records)); }
+
+function showStudent() {
+    document.getElementById("studentSection").classList.remove("hidden");
+    document.getElementById("adminLogin").classList.add("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+    loadStudentBoard();
+}
+
+function showAdmin() {
+    document.getElementById("studentSection").classList.add("hidden");
+    document.getElementById("adminLogin").classList.remove("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function studentTimeIn() {
+    const name = document.getElementById("studentName").value.trim();
+    if (!name) return alert("Please enter your name!");
+    const today = new Date().toLocaleDateString();
+
+    const exists = records.find(r => r.name.toLowerCase() === name.toLowerCase() && r.date === today);
+    if (exists) return alert("Error: Your name already exists today!");
+
+    records.push({ name, date: today, timeIn: new Date().toLocaleTimeString(), timeOut: "" });
+    save();
+    loadStudentBoard();
+    document.getElementById("studentName").value = "";
+}
+
+function studentTimeOut() {
+    const name = document.getElementById("studentName").value.trim();
+    const today = new Date().toLocaleDateString();
+    for (let i = records.length - 1; i >= 0; i--) {
+        if (records[i].name.toLowerCase() === name.toLowerCase() && records[i].date === today && !records[i].timeOut) {
+            records[i].timeOut = new Date().toLocaleTimeString();
+            save();
+            loadStudentBoard();
+            document.getElementById("studentName").value = "";
+            return;
+        }
+    }
+    alert("No active record found.");
+}
+
+function adminLogin() {
+    const enteredPass = document.getElementById("adminPass").value;
+    if (enteredPass === ADMIN_PASSWORD) {
+        document.getElementById("adminLogin").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("adminPass").value = "";
+        loadAdminTable();
+    } else {
+        alert("Wrong Password! Try 'admin123'");
+    }
+}
+
+function loadStudentBoard() {
+    const table = document.getElementById("studentBoard");
+    table.innerHTML = "";
+    const today = new Date().toLocaleDateString();
+    records.filter(r => r.date === today).forEach(rec => {
+        table.innerHTML += `<tr><td>${rec.name}</td><td>${rec.timeIn}</td><td>${rec.timeOut || "-"}</td></tr>`;
+    });
+}
+
+function loadAdminTable() {
+    const table = document.getElementById("adminTable");
+    table.innerHTML = "";
+    records.forEach((rec, index) => {
+        table.innerHTML += `<tr>
+            <td>${rec.name}</td>
+            <td>${rec.date}</td>
+            <td>${rec.timeIn}</td>
+            <td>${rec.timeOut || "-"}</td>
+            <td>
+                <div class="action-btns">
+                    <button onclick="editRecord(${index})" class="warning" style="padding: 5px 10px; font-size: 11px;">EDIT</button>
+                    <button onclick="deleteRecord(${index})" class="danger" style="padding: 5px 10px; font-size: 11px;">DEL</button>
+                </div>
+            </td>
+        </tr>`;
+    });
+}
+
+function editRecord(index) {
+    const oldName = records[index].name;
+    const newName = prompt("Edit Student Name:", oldName);
+    
+    if (newName !== null && newName.trim() !== "") {
+        records[index].name = newName.trim();
+        save();
+        loadAdminTable();
+        loadStudentBoard();
+    }
+}
+
+function deleteRecord(index) {
+    if (confirm("Are you sure you want to delete this specific record?")) {
+        records.splice(index, 1);
+        save();
+        loadAdminTable();
+        loadStudentBoard();
+    }
+}
+
+function clearAllRecords() {
+    if (confirm("WARNING: This will delete ALL attendance records forever. Proceed?")) {
+        records = [];
+        save();
+        loadAdminTable();
+        loadStudentBoard();
+    }
+}
+
+function logout() {
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("studentSection").classList.remove("hidden");
+}
+
+loadStudentBoard();
+</script>
+</body>
+</html>
